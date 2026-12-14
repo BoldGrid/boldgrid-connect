@@ -69,7 +69,7 @@ class Boldgrid_Connect_Eol_Notice {
 			return;
 		}
 
-		$message = 'Thank you for using BoldGrid Central Connect. We are glad we could help over the last few years. We are discontinuing Central Connect. It will no longer receive updates, security patches, or new development. Connect keys and Central services are no longer available. Compatibility with newer versions of WordPress may degrade over time. Support for active customers remains available through Friday, February 12, 2027. After that date, this product and related services will be shut down, and product support will end. Please deactivate this plugin. Deactivating it does not remove your WordPress site.';
+		$message = 'Thank you for using BoldGrid Central Connect. We are glad we could help over the last few years. We are discontinuing BoldGrid Central Connect. It will no longer receive updates, security patches, or new development. Connect keys and Central services are no longer available. Compatibility with newer versions of WordPress may degrade over time. Support for active customers remains available through Friday, February 12, 2027. After that date, this product and related services will be shut down, and product support will end. Please deactivate this plugin. Deactivating it does not remove your WordPress site.';
 		$nonce   = wp_create_nonce( self::AJAX_ACTION );
 
 		echo '<div class="notice notice-warning is-dismissible" id="' . esc_attr( self::NOTICE_ID ) . '"><p>';

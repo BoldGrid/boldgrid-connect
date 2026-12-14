@@ -12,9 +12,9 @@
  * @package           Boldgrid_Connect
  *
  * @wordpress-plugin
- * Plugin Name:       BoldGrid Connect
+ * Plugin Name:       BoldGrid Central Connect
  * Plugin URI:        https://www.boldgrid.com
- * Description:       Toolkit for BoldGrid Connect functionality.
+ * Description:       Toolkit for BoldGrid Central Connect.
  * Version:           1.0.3
  * Author:            BoldGrid
  * Author URI:        https://www.boldgrid.com
