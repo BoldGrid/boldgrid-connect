@@ -6,7 +6,7 @@ Tested up to: 5.4
 Requires PHP: 5.4
 Stable tag: 1.0.3
 
-BoldGrid Central Connect is no longer available. Connect keys and Central services no longer work. Deactivating it does not remove your site.
+No longer receiving updates, security patches, or new development. Support for active customers remains through Friday, February 12, 2027.
 
 == Description ==
 BoldGrid Central Connect will no longer receive updates, security patches, or new development. Connect keys and Central services are no longer available. Compatibility with newer versions of WordPress may degrade over time. Support for active customers remains available through Friday, February 12, 2027. On that date, this product and related services will be shut down, and product support will end. Please deactivate this plugin. Deactivating it does not remove your WordPress site.
