@@ -12,10 +12,10 @@
  * @package           Boldgrid_Connect
  *
  * @wordpress-plugin
- * Plugin Name:       BoldGrid Connect
+ * Plugin Name:       BoldGrid Central Connect
  * Plugin URI:        https://www.boldgrid.com
- * Description:       Toolkit for BoldGrid Connect functionality.
- * Version:           1.0.2
+ * Description:       Toolkit for BoldGrid Central Connect.
+ * Version:           1.0.3
  * Author:            BoldGrid
  * Author URI:        https://www.boldgrid.com
  * License:           GPL-2.0+
@@ -27,6 +27,12 @@
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
 	die;
+}
+
+
+if ( ! defined( 'BOLDGRID_CONNECT_EOL_NOTICE' ) ) {
+	define( 'BOLDGRID_CONNECT_EOL_NOTICE', true );
+	require_once dirname( __FILE__ ) . '/includes/class-boldgrid-connect-eol-notice.php';
 }
 
 if ( ! defined( 'BOLDGRID_CONNECT_VERSION' ) ) {
