@@ -16,6 +16,8 @@
  * Plugin URI:        https://www.boldgrid.com
  * Description:       Toolkit for BoldGrid Central Connect.
  * Version:           1.0.3
+ * Requires at least: 4.4
+ * Requires PHP:      5.6
  * Author:            BoldGrid
  * Author URI:        https://www.boldgrid.com
  * License:           GPL-2.0+
