@@ -21,14 +21,8 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 return array(
-	'ajax_calls'            => array(
-		'get_plugin_version' => '/api/open/get-plugin-version',
-		'get_asset'          => '/api/open/get-asset',
-		'verify_site_token'  => '/v1/connect-keys/sites/token',
+	'ajax_calls'   => array(
+		'verify_site_token' => '/v1/connect-keys/sites/token',
 	),
-	'asset_server'          => 'https://api.boldgrid.com',
-	'plugin_name'           => 'boldgrid-connect',
-	'plugin_key_code'       => 'connect',
-	'main_file_path'        => BOLDGRID_CONNECT_PATH . '/boldgrid-connect.php',
-	'plugin_transient_name' => 'boldgrid_connect_version_data',
+	'asset_server' => 'https://api.boldgrid.com',
 );
