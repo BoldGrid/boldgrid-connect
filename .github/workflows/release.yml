@@ -1,0 +1,113 @@
+name: Release
+
+# Runs only when a version tag is pushed (for example 1.0.3 or 1.0.3-alpha.1).
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build ZIP and publish GitHub Release
+    if: github.repository == 'BoldGrid/boldgrid-connect'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify tag matches plugin header and readme.txt
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          plugin_version="$(sed -n 's/^ \* Version:[[:space:]]*//p' boldgrid-connect.php)"
+          stable_tag="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt)"
+          echo "Tag: $TAG | Plugin: $plugin_version | Readme: $stable_tag"
+          if [ "$TAG" != "$plugin_version" ] || [ "$TAG" != "$stable_tag" ]; then
+            echo 'The tag, plugin header Version, and readme.txt Stable tag must match.' >&2
+            exit 1
+          fi
+
+      - name: Extract release notes from the changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v ver="$TAG" '
+            $0 == "== Changelog ==" { in_changelog = 1; next }
+            in_changelog && /^== / { exit }
+            in_changelog && $0 == "= " ver " =" { in_version = 1; next }
+            in_version && /^= / { exit }
+            in_version && NF { print }
+          ' readme.txt > "$RUNNER_TEMP/release-notes.md"
+          if [ ! -s "$RUNNER_TEMP/release-notes.md" ]; then
+            echo "readme.txt has no changelog entry for $TAG." >&2
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      # The boldgrid/library Composer hook uses yarn to build its toggle assets.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction
+
+      - name: Build boldgrid-connect.zip
+        run: |
+          build="$RUNNER_TEMP/build"
+          plugin="$build/boldgrid-connect"
+          mkdir -p "$plugin"
+          cp -R boldgrid-connect.php index.php readme.txt LICENSE.txt includes vendor "$plugin/"
+
+          # Remove development files that are not needed at runtime.
+          find "$plugin" -name '.*' -prune -exec rm -rf {} +
+          find "$plugin/vendor" -type d \( -name tests -o -name node_modules \) -prune -exec rm -rf {} +
+          rm -rf "$plugin/vendor/boldgrid/library/bin"
+          find "$plugin/vendor/boldgrid/library" -maxdepth 1 -type f ! -name LICENSE -delete
+
+          (cd "$build" && zip -qr "$GITHUB_WORKSPACE/boldgrid-connect.zip" boldgrid-connect)
+
+      - name: Verify the packaged plugin
+        run: |
+          plugin="$RUNNER_TEMP/verify/boldgrid-connect"
+          unzip -q boldgrid-connect.zip -d "$RUNNER_TEMP/verify"
+          for file in \
+            boldgrid-connect.php \
+            readme.txt \
+            includes/class-boldgrid-connect-eol-notice.php \
+            vendor/autoload.php \
+            vendor/boldgrid/library/src/Library/Start.php \
+            vendor/boldgrid/library/build/toggles.min.js \
+            vendor/boldgrid/library/build/toggles-full.css; do
+            if [ ! -s "$plugin/$file" ]; then
+              echo "Missing from boldgrid-connect.zip: $file" >&2
+              exit 1
+            fi
+          done
+          find "$plugin" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          php -r 'require $argv[1]; exit( class_exists( "Boldgrid\\Library\\Util\\Load" ) ? 0 : 1 );' "$plugin/vendor/autoload.php"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          args=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md")
+          if [[ "$TAG" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$TAG" boldgrid-connect.zip "${args[@]}"
