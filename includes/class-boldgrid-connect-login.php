@@ -43,7 +43,8 @@ class Boldgrid_Connect_Login {
 			'init', function () use ( $login ) {
 				global $pagenow;
 
-				if ( 'wp-login.php' === $pagenow && \Boldgrid\Library\Library\Configs::get( 'key' ) ) {
+				// Never let a missing library class break the login page.
+				if ( 'wp-login.php' === $pagenow && class_exists( '\Boldgrid\Library\Library\Configs' ) && \Boldgrid\Library\Library\Configs::get( 'key' ) ) {
 					$login->authenticate();
 				}
 			}, 20

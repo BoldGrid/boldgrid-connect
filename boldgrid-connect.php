@@ -62,15 +62,57 @@ function run_boldgrid_connect() {
 	// Load the BoldGrid Library.
 	$loader = require BOLDGRID_CONNECT_PATH . '/vendor/autoload.php';
 
+	/**
+	 * Register the BoldGrid Library version before Load.
+	 *
+	 * The library only reads Composer 1's flat installed.json. With Composer 2 it finds no
+	 * version and never starts, which leaves its classes missing.
+	 */
+	$plugin_file = plugin_basename( __FILE__ );
+	Boldgrid\Library\Util\Option::init();
+	$libraries = Boldgrid\Library\Util\Option::get( 'library' );
+	if ( empty( $libraries[ $plugin_file ] ) ) {
+		$installed_file = BOLDGRID_CONNECT_PATH . 'vendor/composer/installed.json';
+		$installed      = is_readable( $installed_file ) ? json_decode( file_get_contents( $installed_file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$packages       = isset( $installed['packages'] ) ? $installed['packages'] : (array) $installed;
+
+		foreach ( $packages as $package ) {
+			if ( isset( $package['name'], $package['version_normalized'] ) && 'boldgrid/library' === $package['name'] ) {
+				Boldgrid\Library\Util\Option::set( $plugin_file, $package['version_normalized'] );
+				break;
+			}
+		}
+	}
+
 	$load = new Boldgrid\Library\Util\Load(
 		array(
 			'type'            => 'plugin',
-			'file'            => plugin_basename( __FILE__ ),
+			'file'            => $plugin_file,
 			'loader'          => $loader,
 			'keyValidate'     => true,
 			'licenseActivate' => false,
 		)
 	);
+
+	/**
+	 * Drop the library's activation callback, which would overwrite the version registered
+	 * above with null.
+	 */
+	global $wp_filter;
+	$activate_hook = 'activate_' . $plugin_file;
+	if ( isset( $wp_filter[ $activate_hook ] ) ) {
+		foreach ( $wp_filter[ $activate_hook ]->callbacks as $priority => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				if (
+					is_array( $callback['function'] ) &&
+					$callback['function'][0] instanceof Boldgrid\Library\Util\Registration\Plugin &&
+					'register' === $callback['function'][1]
+				) {
+					remove_action( $activate_hook, $callback['function'], $priority );
+				}
+			}
+		}
+	}
 
 	// Load the plugin.
 	$plugin = new Boldgrid_Connect();
